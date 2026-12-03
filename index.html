@@ -34,7 +34,8 @@ header p.credit {margin:6px 0 0 0;}
 header p.credit a {color:#9cc9ff;}
 nav {
   position:sticky;top:0;background:#172334;
-  padding:6px 10px;display:flex;gap:6px;
+  padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;
+  align-items:flex-start;
   overflow-x:auto;z-index:5;
 }
 nav a {
@@ -42,9 +43,49 @@ nav a {
   padding:3px 10px;background:var(--panel2);
   border-radius:7px;font-size:14pt;font-weight:700;
 }
+nav .toggle-wrap {
+  margin-left:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+}
+nav .toggle-wrap button {
+  font-family:inherit;
+  color:white;
+  white-space:nowrap;
+  padding:3px 10px;
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:7px;
+  font-size:14pt;
+  font-weight:700;
+  cursor:pointer;
+}
+nav .toggle-wrap button:hover {background:#2b4a73;}
+.toggle-note {
+  margin-top:3px;
+  max-width:280px;
+  text-align:right;
+  white-space:normal;
+  font-size:10pt;
+  font-weight:400;
+  line-height:1.25;
+  color:var(--muted);
+}
 main {max-width:1200px;margin:auto;padding:10px 14px}
 section {margin:16px 0;scroll-margin-top:50px}
 h2 {border-bottom:1px solid var(--border);padding-bottom:4px;margin:0 0 8px 0;font-size:20pt;}
+#kanto > h2, #hoenn > h2, #sinnoh > h2, #johto > h2, #unova > h2 {
+  background:linear-gradient(90deg,#2b4a73,#1b2737);
+  border-left:6px solid var(--blue);
+  border-bottom:none;
+  border-radius:8px;
+  padding:4px 14px;
+  margin:0 0 10px 0;
+  font-size:22pt;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
 h3 {color:var(--blue);font-size:16pt;}
 .card {
   background:var(--panel);padding:10px 12px;
@@ -151,6 +192,20 @@ h3 {color:var(--blue);font-size:16pt;}
 .optional-badge {background:#7a4b26;color:#ffe2c2}
 .gym {margin:8px 0;}
 .gym h3 {margin:0 0 2px 0;}
+details.gym > summary {
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+details.gym > summary::-webkit-details-marker {display:none;}
+details.gym > summary::before {content:"▶";color:var(--blue);font-size:12pt;}
+details.gym[open] > summary::before {content:"▼";}
+details.gym > summary h3 {margin:0;}
+details.gym > summary .header-note {margin:0;}
+details.gym[open] > summary {margin-bottom:6px;}
 .header-note {
   color:#ffcf8b;
   font-size:14pt;
@@ -189,15 +244,33 @@ h3 {color:var(--blue);font-size:16pt;}
   padding-left:8px;
   border-left:3px solid #6b91c2;
 }
+.vs-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));
+  gap:8px;
+}
 .vs-group {
   display:flex;
   flex-direction:column;
   gap:4px;
   padding:5px 8px;
   border-radius:8px;
+  min-width:0;
 }
 .vs-a {background:#1d3b4f;}
 .vs-b {background:#3a2f4d;}
+.vs-chili {background:#4a1f22;border-left:5px solid #e8484f;}
+.vs-cilan {background:#1f4025;border-left:5px solid #50c878;}
+.vs-cress {background:#1d3358;border-left:5px solid #4a90f0;}
+.trainer-tag {
+  display:inline-block;
+  color:#101722;
+  padding:0 8px;
+  border-radius:5px;
+}
+.trainer-Chili {background:#e8484f;}
+.trainer-Cilan {background:#50c878;}
+.trainer-Cress {background:#4a90f0;}
 .heal-highlight {
   display:inline-block;
   background:#50d69b;
@@ -212,6 +285,35 @@ h3 {color:var(--blue);font-size:16pt;}
   text-decoration-thickness:2px;
   text-underline-offset:3px;
 }
+.x-item {
+  display:inline-block;
+  padding:0 6px;
+  border-radius:5px;
+  color:#101722;
+  background:var(--x-color);
+  text-decoration:underline;
+  text-decoration-thickness:2px;
+  text-underline-offset:3px;
+}
+.channel-highlight {
+  display:inline-block;
+  background:#b48cff;
+  color:#101722;
+  padding:0 8px;
+  border-radius:6px;
+  font-weight:700;
+  font-size:14pt;
+}
+.if-badge {
+  display:inline-block;
+  background:#ffb45e;
+  color:#101722;
+  padding:0 8px;
+  border-radius:5px;
+  margin-right:4px;
+}
+.then-arrow {color:#ffb45e;margin:0 4px;}
+.wt-if {border-left-color:#ffb45e !important;}
 footer {text-align:center;color:var(--muted);padding:14px;font-size:14pt;}
 a {color:var(--blue)}
 @media(max-width:600px) {
@@ -239,6 +341,10 @@ a {color:var(--blue)}
 <a href="#sinnoh">Sinnoh</a>
 <a href="#johto">Johto</a>
 <a href="#unova">Unova</a>
+<div class="toggle-wrap">
+  <button id="toggleBtn" onclick="toggleCollapsible()">Collapse all</button>
+  <span class="toggle-note">Only Cerulean, Sootopolis and Mahogany start collapsed because of Tastyx's choice. </span>
+</div>
 </nav>
 
 <main>
@@ -400,8 +506,12 @@ function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function underlineXItems(htmlText) {
-  return htmlText.replace(/\b(X\.[A-Za-z]+)/g, '<span class="x-item-underline">$1</span>');
+function renderXItem(name, owner) {
+  if (!owner || !pokemonTypes[owner]) {
+    return '<span class="x-item-underline">' + name + '</span>';
+  }
+  const t = pokemonTypes[owner];
+  return '<span class="x-item" style="--x-color:' + typeColors[t] + '" title="Uses ' + owner + '\'s turn">' + name + '</span>';
 }
 
 function renderMove(name, ownerOverride, showGif) {
@@ -431,21 +541,24 @@ function highlightLineTokens(text, showMoveGifs) {
   const allTokens = Object.keys(moveTypes).concat(Object.keys(pokemonTypes))
     .sort(function(a, b) { return b.length - a.length; })
     .map(escapeRegExp);
-  const pattern = new RegExp("\\b(" + allTokens.join("|") + ")\\b(?:\\^([A-Za-z]+))?", "g");
+  const pattern = new RegExp(
+    "\\b(X\\.[A-Za-z]+)(?:\\^([A-Za-z]+))?|\\b(" + allTokens.join("|") + ")\\b(?:\\^([A-Za-z]+))?", "g");
 
   let out = "";
   let last = 0;
   let m;
   while ((m = pattern.exec(text)) !== null) {
-    out += underlineXItems(text.slice(last, m.index));
-    if (moveTypes[m[1]]) {
-      out += renderMove(m[1], m[2], showGif);
+    out += text.slice(last, m.index);
+    if (m[1]) {
+      out += renderXItem(m[1], m[2]);
+    } else if (moveTypes[m[3]]) {
+      out += renderMove(m[3], m[4], showGif);
     } else {
-      out += renderPokemon(m[1]);
+      out += renderPokemon(m[3]);
     }
     last = pattern.lastIndex;
   }
-  out += underlineXItems(text.slice(last));
+  out += text.slice(last);
   return out;
 }
 
@@ -453,6 +566,7 @@ function formatWalkthrough(text) {
   const lines = text.split("\n");
   let html = "";
   let inGroup = false;
+  let inGrid = false;
   let vsCount = 0;
 
   lines.forEach(function(rawLine) {
@@ -475,27 +589,50 @@ function formatWalkthrough(text) {
     }
 
     // A "vs." line at the first indent level starts a new alternating container.
-    // Deeper-indented lines that follow stay inside it; anything else closes it.
+    // Consecutive containers share one side-by-side grid. Deeper-indented lines
+    // stay inside their container; any other first-level line closes the grid.
     const isVs = level === 1 && /^vs\./i.test(trimmed);
     if (isVs) {
       if (inGroup) html += "</div>";
-      html += '<div class="vs-group ' + (vsCount % 2 === 0 ? "vs-a" : "vs-b") + '">';
+      if (!inGrid) { html += '<div class="vs-grid">'; inGrid = true; }
+      let vsClass = (vsCount % 2 === 0 ? "vs-a" : "vs-b");
+      if (/^vs\.\s*Chili\b/i.test(trimmed)) vsClass = "vs-chili";
+      else if (/^vs\.\s*Cilan\b/i.test(trimmed)) vsClass = "vs-cilan";
+      else if (/^vs\.\s*Cress\b/i.test(trimmed)) vsClass = "vs-cress";
+      html += '<div class="vs-group ' + vsClass + '">';
       inGroup = true;
       vsCount++;
-    } else if (inGroup && level <= 1) {
-      html += "</div>";
-      inGroup = false;
+    } else if (level <= 1) {
+      if (inGroup) { html += "</div>"; inGroup = false; }
+      if (inGrid) { html += "</div>"; inGrid = false; }
     }
 
-    if (/\bheal\b/i.test(trimmed)) {
-      const healHtml = underlineXItems(trimmed).replace(/\b(chipped|fainted)\b/gi, "<u>$1</u>");
+    if (/\bchange channel\b/i.test(trimmed)) {
+      html += '<div class="wt-line ' + indentClass + '"><span class="channel-highlight">' + trimmed + '</span></div>';
+    } else if (/\bheal\b/i.test(trimmed)) {
+      const healHtml = trimmed.replace(/\b(chipped|fainted)\b/gi, "<u>$1</u>");
       html += '<div class="wt-line ' + indentClass + '"><span class="heal-highlight">' + healHtml + '</span></div>';
     } else {
-      html += '<div class="wt-line ' + indentClass + '">' + highlightLineTokens(trimmed, true) + '</div>';
+      const ifMatch = trimmed.match(/^If\s+(.+?),\s*(.+)$/i);
+      if (ifMatch) {
+        html += '<div class="wt-line wt-if ' + indentClass + '">' +
+          '<span class="if-badge">IF</span> ' + highlightLineTokens(ifMatch[1], true) +
+          ' <span class="then-arrow">→</span> ' + highlightLineTokens(ifMatch[2], true) +
+        '</div>';
+      } else if (/^If\s/i.test(trimmed)) {
+        html += '<div class="wt-line wt-if ' + indentClass + '">' +
+          '<span class="if-badge">IF</span> ' + highlightLineTokens(trimmed.replace(/^If\s+/i, ""), true) +
+        '</div>';
+      } else {
+        let lineHtml = highlightLineTokens(trimmed, true);
+        lineHtml = lineHtml.replace(/^vs\. (Chili|Cilan|Cress)\b/, 'vs. <span class="trainer-tag trainer-$1">$1</span>');
+        html += '<div class="wt-line ' + indentClass + '">' + lineHtml + '</div>';
+      }
     }
   });
 
   if (inGroup) html += "</div>";
+  if (inGrid) html += "</div>";
   return '<div class="walkthrough-lines">' + html + '</div>';
 }
 
@@ -528,12 +665,11 @@ kanto: [
 "\tvs. Arcanine/Charizard/Typhlosion;\n" +
 "\t\tT1: Water Spout + switch Weezing into Vanilluxe\n" +
 "\t\tT2: Water Spout + Blizzard\n" +
-"\tvs. Flareon, Water Spout + Rain Dance\n" +
-"\tvs. Moltres, Water Spout + Assurance\n" +
-"\t\tUse Assurance on Blissey\n" +
-"\t\tAlternate Solve:\n" +
-"\t\t\tT1: Water Spout + X.Special [On Blastoise]\n" +
-"\t\t\tT2: Water Spout + Assurance"],
+"\tvs. Flareon: Water Spout + Rain Dance\n" +
+"\tvs. Moltres;\n" +
+"\t\tT1: Water Spout + X.Special^Weezing [On Blastoise]\n" +
+"\t\tT2: Water Spout + Assurance\n" +
+"\t\tUse Assurance on Blissey"],
 ["Vermilion", "",
 "Lead with Typhlosion and Garchomp\n" +
 "Eruption + Dragon Claw\n" +
@@ -544,8 +680,10 @@ kanto: [
 "\t\t\tHeal if Typhlosion has fainted"],
 ["Celadon", "",
 "Lead with Blastoise and Weezing\n" +
-"Water Spout + Explosion then Eruption + Hyper Voice\n" +
-"\tvs. Victreebel, follow up with Eruption + Dragon Claw instead"],
+"\tT1: Water Spout + Explosion\n" +
+"\tT2: Eruption + Hyper Voice\n" +
+"\tvs. Victreebel;\n" +
+"\t\tT2: Eruption + Dragon Claw instead"],
 ["Saffron", "",
 "Lead with Typhlosion and Garchomp\n" +
 "Eruption + Dragon Claw\n" +
@@ -555,39 +693,45 @@ kanto: [
 "\tHeal afterwards"],
 ["Pewter", "[Requires Lonely Garchomp]",
 "Lead with Blastoise and Weezing\n" +
-"\tvs. Golem/Toxicroak, use Water Spout + Assurance\n" +
+"\tvs. Golem/Toxicroak: use Water Spout + Assurance\n" +
 "\tvs. Ludicolo/Aerodactyl;\n" +
 "\t\tT1: Water Spout + Explosion\n" +
 "\t\tT2: Hyper Voice + Earthquake\n" +
 "\tvs. Swampert;\n" +
 "\t\tT1: Water Spout + Explosion\n" +
 "\t\tT2: Eruption + Hyper Voice\n" +
-"\tHeal if Weezing has fainted"],
+"\tHeal if Weezing has fainted",
+"Optional"],
 ["Cerulean", "[Requires Lonely Garchomp]",
 "Lead with Garchomp and Weezing\n" +
-"Sunny Day + Explosion then Eruption + Hyper Voice\n" +
-"\tHeal afterwards"]
+"\tT1: Sunny Day + Explosion\n" +
+"\tT2: Eruption + Hyper Voice\n" +
+"\tHeal afterwards",
+"Optional"]
 ],
 
 hoenn: [
 ["Lavaridge", "",
 "Lead with Blastoise and Togekiss\n" +
 "Water Spout + Helping Hand\n" +
-"\tvs. Houndoom/Lvl.85 Arcanine, Hyper Voice\n" +
-"\t\tVery low chance to 4-turn, heal if Blastoise is chipped"],
+"\tvs. Houndoom/Lvl.85 Arcanine;\n" +
+"\t\tT1: Water Spout + Hyper Voice\n" +
+"\t\tVery low chance to 4-turn\n" +
+"\t\tHeal if Blastoise is chipped"],
 ["Dewford", "",
 "Lead with Blastoise and Vanilluxe\n" +
 "Water Spout + Blizzard"],
 ["Fortree", "",
 "Lead with Blastoise and Weezing\n" +
-"Water Spout + Explosion into Eruption + Hyper Voice\n" +
+"\tT1: Water Spout + Explosion\n" +
+"\tT2: Eruption + Hyper Voice\n" +
 "\tvs. Swellow;\n" +
 "\t\tT1: Fake Out [Target Swellow] + Explosion\n" +
 "\t\tT2: Blizzard + Hyper Voice"],
 ["Mauville", "",
 "Lead with Typhlosion and Garchomp\n" +
 "Eruption + Dragon Claw\n" +
-"\tvs. Air Balloon Zebstrika, switch out Garchomp into Hyper Voice\n" +
+"\tvs. Air Balloon Zebstrika: switch out Garchomp into Hyper Voice\n" +
 "\tHeal afterwards"],
 ["Rustboro", "",
 "Lead with Blastoise and Weezing\n" +
@@ -609,12 +753,14 @@ hoenn: [
 "\tHeal afterwards"],
 ["Sootopolis", "",
 "Lead with Blastoise and Weezing\n" +
-"Water Spout + Explosion into Hyper Voice + Earthquake\n" +
+"\tT1: Water Spout + Explosion\n" +
+"\tT2: Hyper Voice + Earthquake\n" +
 "\tvs. Gyarados;\n" +
 "\t\tT1: Water Spout + Explosion\n" +
 "\t\tT2: Swift + Earthquake\n" +
 "\t\tT3: Hyper Voice + Earthquake\n" +
-"\tvs. Lapras, follow into Shock Wave / Hyper Voice [Target Mantine] + Earthquake\n" +
+"\tvs. Lapras;\n" +
+"\t\tT2: Hyper Voice [Target Mantine] + Earthquake\n" +
 "\tHeal afterwards",
 "Optional"]
 ],
@@ -623,14 +769,13 @@ sinnoh: [
 ["Sunyshore", "",
 "Lead with Blastoise and Togekiss\n" +
 "Water Spout + Hyper Voice\n" +
-"\tvs. Jolteon, Water Spout + Helping Hand\n" +
-"\tvs. Lanturn, use X.Special on Togekiss"],
+"\tvs. Jolteon: Water Spout + Helping Hand\n" +
+"\tvs. Lanturn: X.Special^Blastoise [On Togekiss] + Hyper Voice"],
 ["Veilstone", "",
 "Lead with Typhlosion and Togekiss\n" +
 "Eruption + Helping Hand\n" +
-"\tvs. Infernape: Eruption + Hyper Voice\n" +
-"\t\tOptional Solve: use X.Special on Togekiss\n" +
-"\tvs. Mienshao, Incinerate + Hyper Voice\n" +
+"\tvs. Infernape: X.Attack^Typhlosion [On Togekiss] + Hyper Voice\n" +
+"\tvs. Mienshao: Incinerate + Hyper Voice\n" +
 "\tChange Channel afterwards to TP to exit\n" +
 "\t\tHeal if Typhlosion is chipped"],
 ["Eterna", "",
@@ -639,7 +784,7 @@ sinnoh: [
 "\tvs. Ninetales;\n" +
 "\t\tT1: Incinerate + Hyper Voice\n" +
 "\t\tT2: Incinerate + switch Togekiss into Weezing Assurance\n" +
-"\tvs. Roserade, Eruption + Hyper Voice\n" +
+"\tvs. Roserade: Eruption + Hyper Voice\n" +
 "\tvs. Whimsicott;\n" +
 "\t\tT1: Eruption + switch Togekiss into Weezing\n" +
 "\t\tT2: Eruption + Incinerate^Weezing"],
@@ -656,7 +801,8 @@ sinnoh: [
 "\t\t\tHeal if Weezing is fainted"],
 ["Pastoria", "",
 "Lead with Blastoise and Weezing\n" +
-"Fake Out [Target Sharpedo] + Explosion into Hyper Voice + Earthquake\n" +
+"\tT1: Fake Out [Target Sharpedo] + Explosion\n" +
+"\tT2: Hyper Voice + Earthquake\n" +
 "\tChange Channel afterwards to TP\n" +
 "\tHeal if Garchomp is chipped"]
 ],
@@ -665,42 +811,42 @@ johto: [
 ["Cianwood", "",
 "Lead with Garchomp and Togekiss\n" +
 "Earthquake + Hyper Voice\n" +
-"\tvs. Granbull lead; (Optional, consistent 3-turn) [Recommended solve]\n" +
-"\t\tT1: X.Special [On Togekiss] + Hyper Voice\n" +
+"\tvs. Granbull;\n" +
+"\t\tT1: X.Special^Garchomp [On Togekiss] + Hyper Voice\n" +
 "\t\tT2: Earthquake + Hyper Voice"],
 ["Goldenrod", "[Garchomp first slot and Togekiss second slot]",
 "Lead with Garchomp and Togekiss\n" +
 "Earthquake + Hyper Voice\n" +
-"\tSub Typhlosion if Garchomp faints\n" +
+"\tIf Garchomp faints, sub Typhlosion\n" +
 "\t\tHeal afterwards if Typhlosion is fainted"],
 ["Olivine", "",
 "Lead with Typhlosion and Weezing\n" +
 "Eruption + Assurance\n" +
 "\tvs. Metagross;\n" +
-"\t\tNo Item Solve (Need to Heal After)\n" +
-"\t\t\tT1: Eruption + Explosion\n" +
-"\t\t\tT2: Hyper Voice + Earthquake\n" +
-"\t\tItem Solve (No Need to Heal After) [Recommended solve]\n" +
-"\t\t\tT1: Eruption + X.Special [On Typhlosion]\n" +
-"\t\t\tT2: Eruption + Assurance"],
+"\t\tT1: Eruption + X.Special^Weezing [On Typhlosion]\n" +
+"\t\tT2: Eruption + Assurance"],
 ["Violet", "",
 "Lead with Blastoise and Vanilluxe\n" +
 "Water Spout + Blizzard\n" +
-"\tvs. Pidgeot; (Optional, consistent 3-turn) [Recommended solve]\n" +
-"\t\tT1: X.Speed [On Vanilluxe] + Blizzard\n" +
+"\tvs. Pidgeot;\n" +
+"\t\tT1: X.Speed^Blastoise [On Vanilluxe] + Blizzard\n" +
 "\t\tT2: Water Spout + Blizzard\n" +
-"\tvs. Zapdos, use Hyper Voice^Vanilluxe instead of Blizzard"],
+"\tvs. Zapdos: use Hyper Voice^Vanilluxe instead of Blizzard"],
 ["Azalea", "",
 "Lead with Typhlosion and Garchomp\n" +
 "Eruption + Dragon Claw\n" +
-"\tvs. Scyther, Eruption + Incinerate^Garchomp\n" +
-"\tvs. Ledian, Eruption + switch Garchomp into Blastoise Water Spout\n" +
-"\tvs. Beedrill, Eruption + Earthquake then Flamethrower [Target Shuckle and Scizor] + Earthquake\n" +
-"\tHeal if Garchomp is chipped"],
+"\tvs. Scyther: Eruption + Incinerate^Garchomp\n" +
+"\tvs. Ledian: Eruption + switch Garchomp into Blastoise Water Spout\n" +
+"\tvs. Beedrill;\n" +
+"\t\tT1: Eruption + Earthquake\n" +
+"\t\tT2: Flamethrower [Target Shuckle/Scizor] + Earthquake\n" +
+"\tHeal if Garchomp is chipped",
+"Optional"],
 ["Blackthorn", "",
 "Lead with Blastoise and Weezing\n" +
-"Water Spout + Explosion then Hyper Voice + Blizzard\n" +
-"\tvs. Blastoise, Fake Out on Blastoise\n" +
+"\tT1: Water Spout + Explosion\n" +
+"\tT2: Hyper Voice + Blizzard\n" +
+"\tvs. Blastoise: Fake Out on Blastoise\n" +
 "\tHeal Afterwards"],
 ["Mahogany", "[Requires Lonely Garchomp]",
 "Lead Weezing and Garchomp\n" +
@@ -711,7 +857,7 @@ johto: [
 "\t\tT1: Explosion + Sunny Day\n" +
 "\t\tT2: Eruption + Water Spout\n" +
 "\tvs. Glalie;\n" +
-"\t\tT1: Explosion, switch Garchomp into Blastoise\n" +
+"\t\tT1: Explosion + switch Garchomp into Blastoise\n" +
 "\t\tT2: Eruption + Earthquake\n" +
 "\t\tT3: Hyper Voice + Earthquake\n" +
 "\tvs. Mamoswine;\n" +
@@ -727,10 +873,17 @@ unova: [
 "\tVery low chance to 4-turn"],
 ["Striaton", "",
 "Lead with Togekiss and Blastoise\n" +
-"Hyper Voice + Water Spout"],
+"\tvs. Chili: Hyper Voice + Water Spout\n" +
+"\tvs. Cilan: Incinerate + Hyper Voice\n" +
+"\t\tvs. Leavanny: Eruption + Hyper Voice\n" +
+"\tvs. Cress: Eruption + Hyper Voice\n" +
+"\t\tvs. Floatzel;\n" +
+"\t\t\tT1: Hyper Voice + switch Typhlosion into Vanilluxe\n" +
+"\t\t\tT2: Hyper Voice + Hyper Voice^Vanilluxe"],
 ["Nimbasa", "",
 "Lead with Blastoise and Weezing\n" +
-"Water Spout + Explosion into Eruption + Hyper Voice\n" +
+"\tT1: Water Spout + Explosion\n" +
+"\tT2: Eruption + Hyper Voice\n" +
 "\tvs. Galvantula/Emolga;\n" +
 "\t\tT1: Fake Out [Target Galvantula/Emolga] + Explosion\n" +
 "\t\tT2: Swift + Hyper Voice\n" +
@@ -740,16 +893,13 @@ unova: [
 "Lead with Blastoise and Vanilluxe\n" +
 "Water Spout + Blizzard\n" +
 "\tvs. Unfezant;\n" +
-"\t\tT1: Blizzard, switch Blastoise into Weezing\n" +
-"\t\tT2: Blizzard + Assurance\n" +
-"\t\tAlternate Solve [Recommended]:\n" +
-"\t\t\tT1: Blizzard, switch Blastoise into Weezing\n" +
-"\t\t\tT2: Blizzard + X.Special [On Vanilluxe]"],
+"\t\tT1: Water Spout + Blizzard\n" +
+"\t\tT2: Water Spout + X.Special^Vanilluxe [On Blastoise]"],
 ["Opelucid", "",
 "Lead with Typhlosion and Vanilluxe\n" +
 "Eruption + Blizzard\n" +
-"\tIf Emboar survives and KOs Vanilluxe, send out Blastoise Blizzard^Blastoise\n" +
 "\tIf Lapras survives and KOs Typhlosion, send out Garchomp Earthquake\n" +
+"\tIf Emboar survives and KOs Vanilluxe, send out Blastoise Blizzard^Blastoise\n" +
 "\tIf Samurott survives and KOs Typhlosion, send out Togekiss Hyper Voice\n" +
 "\tHeal if needed"],
 ["Driftveil", "",
@@ -758,14 +908,21 @@ unova: [
 "\tvs. Sableye;\n" +
 "\t\tT1: Explosion\n" +
 "\t\tT2: Hyper Voice + Eruption / Earthquake / Blizzard\n" +
-"\tvs. Torterra, Assurance\n" +
+"\tvs. Torterra: Assurance\n" +
 "\tHeal if needed"],
 ["Nacrene", "",
 "Lead with Weezing and Blastoise\n" +
-"Explosion + Water Spout into Eruption + Hyper Voice\n" +
-"\tvs. Stantler, follow up Hyper Voice + Earthquake instead"]
+"\tT1: Explosion + Water Spout\n" +
+"\tT2: Eruption + Hyper Voice\n" +
+"\tvs. Stantler;\n" +
+"\t\tT2: Hyper Voice + Earthquake instead"]
 ]
 };
+
+// Gyms that start collapsed (heal back-to-back gyms).
+const startCollapsed = ["Cerulean", "Sootopolis", "Mahogany"];
+// Gyms that are collapsible even without the Optional badge.
+const alsoCollapsible = ["Mahogany"];
 
 function makeGyms(region, gyms) {
   const container = document.getElementById(region + "List");
@@ -774,13 +931,28 @@ function makeGyms(region, gyms) {
     const headerNote = g[1];
     const bodyText = g[2];
     const badgeLabel = g[3] || "";
+    const isCollapsible = badgeLabel === "Optional" || alsoCollapsible.indexOf(cityName) !== -1;
+    const isCollapsed = startCollapsed.indexOf(cityName) !== -1;
+
+    const mapImg = '<img src="images/' + cityName + '.png" alt="' + cityName + '" class="town-map-img" data-step="0" onerror="handleImgFallback(this, \'' + cityName + '\', [\'png\',\'gif\',\'gif\'])">';
+    const title = '<h3>' + (i + 1) + '. ' + cityName + '</h3>';
+    const badge = badgeLabel ? '<span class="badge optional-badge">' + badgeLabel + '</span>' : '';
+    const body = '<div class="content">' + formatWalkthrough(bodyText) + '</div>';
+
+    if (isCollapsible) {
+      return '<details class="gym card"' + (isCollapsed ? '' : ' open') + '>' +
+        '<summary>' + title + badge +
+          (headerNote ? '<span class="header-note">' + headerNote + '</span>' : '') +
+        '</summary>' +
+        mapImg + body +
+      '</details>';
+    }
 
     return '<article class="gym card">' +
-      '<img src="images/' + cityName + '.png" alt="' + cityName + '" class="town-map-img" data-step="0" onerror="handleImgFallback(this, \'' + cityName + '\', [\'png\',\'gif\',\'gif\'])">' +
-      '<h3>' + (i + 1) + '. ' + cityName + '</h3>' +
-      (badgeLabel ? '<p class="header-note"><span class="badge optional-badge">' + badgeLabel + '</span></p>' : '') +
+      mapImg + title +
+      (badgeLabel ? '<p class="header-note">' + badge + '</p>' : '') +
       (headerNote ? '<p class="header-note">' + headerNote + '</p>' : '') +
-      '<div class="content">' + formatWalkthrough(bodyText) + '</div>' +
+      body +
     '</article>';
   }).join("");
 }
@@ -788,6 +960,24 @@ function makeGyms(region, gyms) {
 Object.entries(regions).forEach(function(entry) {
   makeGyms(entry[0], entry[1]);
 });
+
+function updateToggleLabel() {
+  const all = document.querySelectorAll("details.gym");
+  const anyOpen = Array.prototype.some.call(all, function(d) { return d.open; });
+  document.getElementById("toggleBtn").textContent = anyOpen ? "Collapse all" : "Expand all";
+}
+
+function toggleCollapsible() {
+  const all = document.querySelectorAll("details.gym");
+  const anyOpen = Array.prototype.some.call(all, function(d) { return d.open; });
+  all.forEach(function(d) { d.open = !anyOpen; });
+  updateToggleLabel();
+}
+
+document.querySelectorAll("details.gym").forEach(function(d) {
+  d.addEventListener("toggle", updateToggleLabel);
+});
+updateToggleLabel();
 </script>
 </body>
 </html>
