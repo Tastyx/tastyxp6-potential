@@ -34,9 +34,9 @@ header p.credit {margin:6px 0 0 0;}
 header p.credit a {color:#9cc9ff;}
 nav {
   position:sticky;top:0;background:#172334;
-  padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;
-  align-items:flex-start;
+  padding:6px 10px;display:flex;gap:6px;
   overflow-x:auto;z-index:5;
+  align-items:flex-start;
 }
 nav a {
   color:white;text-decoration:none;white-space:nowrap;
@@ -176,7 +176,7 @@ h3 {color:var(--blue);font-size:16pt;}
 }
 .town-map-img {
   display:block;
-  height:90pt;
+  height:115pt;
   width:auto;
   max-width:100%;
   object-fit:contain;
@@ -343,7 +343,7 @@ a {color:var(--blue)}
 <a href="#unova">Unova</a>
 <div class="toggle-wrap">
   <button id="toggleBtn" onclick="toggleCollapsible()">Collapse all</button>
-  <span class="toggle-note">Only Cerulean, Sootopolis and Mahogany start collapsed because of Tastyx's choice. </span>
+  <span class="toggle-note">Only Cerulean, Sootopolis and Mahogany start collapsed because of Tastyx's choice.</span>
 </div>
 </nav>
 
@@ -447,7 +447,8 @@ const moveTypes = {
 /* Default Pokémon for each move (its gif is shown under the move).
    To override a single occurrence, add ^PokemonName right after the move in the text,
    e.g. "Incinerate^Garchomp". The ^PokemonName marker is hidden when displayed.
-   Hyper Voice used by Vanilluxe (Hyper Voice^Vanilluxe) is shown in the Ice color. */
+   Hyper Voice used by Vanilluxe (Hyper Voice^Vanilluxe) is shown in the Ice color.
+   X items work the same way: "X.Special^Blastoise" colors the item by that Pokémon's type. */
 const moveDefaultOwner = {
   "Eruption":"Typhlosion","Swift":"Typhlosion","Incinerate":"Typhlosion","Cut":"Typhlosion",
   "Water Spout":"Blastoise","Surf":"Blastoise","Fake Out":"Blastoise",
@@ -506,12 +507,8 @@ function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function renderXItem(name, owner) {
-  if (!owner || !pokemonTypes[owner]) {
-    return '<span class="x-item-underline">' + name + '</span>';
-  }
-  const t = pokemonTypes[owner];
-  return '<span class="x-item" style="--x-color:' + typeColors[t] + '" title="Uses ' + owner + '\'s turn">' + name + '</span>';
+function underlineXItems(htmlText) {
+  return htmlText.replace(/\b(X\.[A-Za-z]+)/g, '<span class="x-item-underline">$1</span>');
 }
 
 function renderMove(name, ownerOverride, showGif) {
@@ -534,6 +531,14 @@ function renderPokemon(name) {
     '<span class="pokemon-name" style="' + typeStyle(pokemonTypes[name], "--pokemon-color") + '" title="' + pokemonTypes[name] + ' type">' + name + '</span>' +
     '<img src="images/' + name + '.gif" alt="' + name + '" class="pokemon-icon" data-step="0" onerror="handleImgFallback(this, \'' + name + '\', [\'gif\',\'png\',\'png\'])">' +
   '</span>';
+}
+
+function renderXItem(name, owner) {
+  if (!owner || !pokemonTypes[owner]) {
+    return '<span class="x-item-underline">' + name + '</span>';
+  }
+  const t = pokemonTypes[owner];
+  return '<span class="x-item" style="--x-color:' + typeColors[t] + '" title="Uses ' + owner + '\'s turn">' + name + '</span>';
 }
 
 function highlightLineTokens(text, showMoveGifs) {
@@ -588,20 +593,22 @@ function formatWalkthrough(text) {
       level = 1;
     }
 
-    // A "vs." line at the first indent level starts a new alternating container.
+    // A "vs." line at the first indent level starts a new container.
     // Consecutive containers share one side-by-side grid. Deeper-indented lines
     // stay inside their container; any other first-level line closes the grid.
+    // Striaton's Chili / Cilan / Cress get their own type colors; every other
+    // block alternates teal and purple.
     const isVs = level === 1 && /^vs\./i.test(trimmed);
     if (isVs) {
       if (inGroup) html += "</div>";
       if (!inGrid) { html += '<div class="vs-grid">'; inGrid = true; }
-      let vsClass = (vsCount % 2 === 0 ? "vs-a" : "vs-b");
+      let vsClass;
       if (/^vs\.\s*Chili\b/i.test(trimmed)) vsClass = "vs-chili";
       else if (/^vs\.\s*Cilan\b/i.test(trimmed)) vsClass = "vs-cilan";
       else if (/^vs\.\s*Cress\b/i.test(trimmed)) vsClass = "vs-cress";
+      else { vsClass = (vsCount % 2 === 0 ? "vs-a" : "vs-b"); vsCount++; }
       html += '<div class="vs-group ' + vsClass + '">';
       inGroup = true;
-      vsCount++;
     } else if (level <= 1) {
       if (inGroup) { html += "</div>"; inGroup = false; }
       if (inGrid) { html += "</div>"; inGrid = false; }
@@ -610,7 +617,7 @@ function formatWalkthrough(text) {
     if (/\bchange channel\b/i.test(trimmed)) {
       html += '<div class="wt-line ' + indentClass + '"><span class="channel-highlight">' + trimmed + '</span></div>';
     } else if (/\bheal\b/i.test(trimmed)) {
-      const healHtml = trimmed.replace(/\b(chipped|fainted)\b/gi, "<u>$1</u>");
+      const healHtml = underlineXItems(trimmed).replace(/\b(chipped|fainted)\b/gi, "<u>$1</u>");
       html += '<div class="wt-line ' + indentClass + '"><span class="heal-highlight">' + healHtml + '</span></div>';
     } else {
       const ifMatch = trimmed.match(/^If\s+(.+?),\s*(.+)$/i);
@@ -774,7 +781,7 @@ sinnoh: [
 ["Veilstone", "",
 "Lead with Typhlosion and Togekiss\n" +
 "Eruption + Helping Hand\n" +
-"\tvs. Infernape: X.Attack^Typhlosion [On Togekiss] + Hyper Voice\n" +
+"\tvs. Infernape: X.Special^Typhlosion [On Togekiss] + Hyper Voice\n" +
 "\tvs. Mienshao: Incinerate + Hyper Voice\n" +
 "\tChange Channel afterwards to TP to exit\n" +
 "\t\tHeal if Typhlosion is chipped"],
@@ -831,7 +838,8 @@ johto: [
 "\tvs. Pidgeot;\n" +
 "\t\tT1: X.Speed^Blastoise [On Vanilluxe] + Blizzard\n" +
 "\t\tT2: Water Spout + Blizzard\n" +
-"\tvs. Zapdos: use Hyper Voice^Vanilluxe instead of Blizzard"],
+"\tvs. Zapdos;\n" +
+"\t\tT1: Water Spout + Hyper Voice^Vanilluxe"],
 ["Azalea", "",
 "Lead with Typhlosion and Garchomp\n" +
 "Eruption + Dragon Claw\n" +
@@ -840,7 +848,8 @@ johto: [
 "\tvs. Beedrill;\n" +
 "\t\tT1: Eruption + Earthquake\n" +
 "\t\tT2: Flamethrower [Target Shuckle/Scizor] + Earthquake\n" +
-"\tHeal if Garchomp is chipped",
+"\tHeal if Garchomp is chipped\n" +
+"\tHeal if Weezing is fainted",
 "Optional"],
 ["Blackthorn", "",
 "Lead with Blastoise and Weezing\n" +
@@ -874,6 +883,7 @@ unova: [
 ["Striaton", "",
 "Lead with Togekiss and Blastoise\n" +
 "\tvs. Chili: Hyper Voice + Water Spout\n" +
+"Lead with Typhlosion and Togekiss\n" +
 "\tvs. Cilan: Incinerate + Hyper Voice\n" +
 "\t\tvs. Leavanny: Eruption + Hyper Voice\n" +
 "\tvs. Cress: Eruption + Hyper Voice\n" +
@@ -907,7 +917,7 @@ unova: [
 "Water Spout + Rain Dance\n" +
 "\tvs. Sableye;\n" +
 "\t\tT1: Explosion\n" +
-"\t\tT2: Hyper Voice + Eruption / Earthquake / Blizzard\n" +
+"\t\tT2: Hyper Voice + Earthquake / Eruption / Blizzard\n" +
 "\tvs. Torterra: Assurance\n" +
 "\tHeal if needed"],
 ["Nacrene", "",
@@ -931,7 +941,7 @@ function makeGyms(region, gyms) {
     const headerNote = g[1];
     const bodyText = g[2];
     const badgeLabel = g[3] || "";
-    const isCollapsible = badgeLabel === "Optional" || alsoCollapsible.indexOf(cityName) !== -1;
+    const isOptional = badgeLabel === "Optional" || alsoCollapsible.indexOf(cityName) !== -1;
     const isCollapsed = startCollapsed.indexOf(cityName) !== -1;
 
     const mapImg = '<img src="images/' + cityName + '.png" alt="' + cityName + '" class="town-map-img" data-step="0" onerror="handleImgFallback(this, \'' + cityName + '\', [\'png\',\'gif\',\'gif\'])">';
@@ -939,7 +949,7 @@ function makeGyms(region, gyms) {
     const badge = badgeLabel ? '<span class="badge optional-badge">' + badgeLabel + '</span>' : '';
     const body = '<div class="content">' + formatWalkthrough(bodyText) + '</div>';
 
-    if (isCollapsible) {
+    if (isOptional) {
       return '<details class="gym card"' + (isCollapsed ? '' : ' open') + '>' +
         '<summary>' + title + badge +
           (headerNote ? '<span class="header-note">' + headerNote + '</span>' : '') +
