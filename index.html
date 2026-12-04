@@ -271,6 +271,14 @@ details.gym[open] > summary {margin-bottom:6px;}
 .trainer-Chili {background:#e8484f;}
 .trainer-Cilan {background:#50c878;}
 .trainer-Cress {background:#4a90f0;}
+.trial-tag {
+  display:inline-block;
+  background:#ffd447;
+  color:#101722;
+  padding:0 8px;
+  border-radius:5px;
+  letter-spacing:1px;
+}
 .heal-highlight {
   display:inline-block;
   background:#50d69b;
@@ -633,6 +641,7 @@ function formatWalkthrough(text) {
       } else {
         let lineHtml = highlightLineTokens(trimmed, true);
         lineHtml = lineHtml.replace(/^vs\. (Chili|Cilan|Cress)\b/, 'vs. <span class="trainer-tag trainer-$1">$1</span>');
+        lineHtml = lineHtml.replace(/^vs\. TRIAL\b/, 'vs. <span class="trial-tag">TRIAL</span>');
         html += '<div class="wt-line ' + indentClass + '">' + lineHtml + '</div>';
       }
     }
@@ -727,7 +736,11 @@ hoenn: [
 "\t\tHeal if Blastoise is chipped"],
 ["Dewford", "",
 "Lead with Blastoise and Vanilluxe\n" +
-"Water Spout + Blizzard"],
+"Water Spout + Blizzard\n" +
+"\tvs. TRIAL;\n" +
+"\t\tT1: Water Spout + X.Special^Vanilluxe [On Blastoise]\n" +
+"\t\tT2: Water Spout + Blizzard\n" +
+"\tVery low chance to 4-turn"],
 ["Fortree", "",
 "Lead with Blastoise and Weezing\n" +
 "\tT1: Water Spout + Explosion\n" +
@@ -881,8 +894,8 @@ unova: [
 "Water Spout + Blizzard\n" +
 "\tVery low chance to 4-turn"],
 ["Striaton", "",
-"Lead with Togekiss and Blastoise\n" +
-"\tvs. Chili: Hyper Voice + Water Spout\n" +
+"Lead with Blastoise and Togekiss\n" +
+"\tvs. Chili: Water Spout + Hyper Voice\n" +
 "Lead with Typhlosion and Togekiss\n" +
 "\tvs. Cilan: Incinerate + Hyper Voice\n" +
 "\t\tvs. Leavanny: Eruption + Hyper Voice\n" +
@@ -917,7 +930,8 @@ unova: [
 "Water Spout + Rain Dance\n" +
 "\tvs. Sableye;\n" +
 "\t\tT1: Explosion\n" +
-"\t\tT2: Hyper Voice + Earthquake / Eruption / Blizzard\n" +
+"\t\tT2: Hyper Voice + X.Special [On Togekiss] + Garchomp / Typhlosion / Vanilluxe\n" +
+"\t\tT3: Hyper Voice + Earthquake / Eruption / Blizzard\n" +
 "\tvs. Torterra: Assurance\n" +
 "\tHeal if needed"],
 ["Nacrene", "",
