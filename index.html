@@ -43,35 +43,6 @@ nav a {
   padding:3px 10px;background:var(--panel2);
   border-radius:7px;font-size:14pt;font-weight:700;
 }
-nav .toggle-wrap {
-  margin-left:auto;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-end;
-}
-nav .toggle-wrap button {
-  font-family:inherit;
-  color:white;
-  white-space:nowrap;
-  padding:3px 10px;
-  background:var(--panel2);
-  border:1px solid var(--border);
-  border-radius:7px;
-  font-size:14pt;
-  font-weight:700;
-  cursor:pointer;
-}
-nav .toggle-wrap button:hover {background:#2b4a73;}
-.toggle-note {
-  margin-top:3px;
-  max-width:280px;
-  text-align:right;
-  white-space:normal;
-  font-size:10pt;
-  font-weight:400;
-  line-height:1.25;
-  color:var(--muted);
-}
 main {max-width:1200px;margin:auto;padding:10px 14px}
 section {margin:16px 0;scroll-margin-top:50px}
 h2 {border-bottom:1px solid var(--border);padding-bottom:4px;margin:0 0 8px 0;font-size:20pt;}
@@ -349,10 +320,6 @@ a {color:var(--blue)}
 <a href="#sinnoh">Sinnoh</a>
 <a href="#johto">Johto</a>
 <a href="#unova">Unova</a>
-<div class="toggle-wrap">
-  <button id="toggleBtn" onclick="toggleCollapsible()">Collapse all</button>
-  <span class="toggle-note">Only Cerulean, Sootopolis and Mahogany start collapsed because of Tastyx's choice.</span>
-</div>
 </nav>
 
 <main>
@@ -484,7 +451,7 @@ const pokemonTypes = {
   Cradily:"Rock",
   Toxicroak:"Poison",
   Jolteon:"Electric", Zebstrika:"Electric", Galvantula:"Electric", Emolga:"Electric",
-  Mienshao:"Fighting",
+  Mienshao:"Fighting", Hitmonchan:"Fighting", Hariyama:"Fighting",
   Excadrill:"Ground",
   Granbull:"Fairy",
   Metagross:"Steel", Scizor:"Steel",
@@ -737,10 +704,7 @@ hoenn: [
 ["Dewford", "",
 "Lead with Blastoise and Vanilluxe\n" +
 "Water Spout + Blizzard\n" +
-"\tvs. TRIAL;\n" +
-"\t\tT1: Water Spout + X.Special^Vanilluxe [On Blastoise]\n" +
-"\t\tT2: Water Spout + Blizzard\n" +
-"\tVery low chance to 4-turn"],
+"\tT3 (if Hitmonchan + Hariyama show up): X.Special^Blastoise [On Blastoise] + Water Spout"],
 ["Fortree", "",
 "Lead with Blastoise and Weezing\n" +
 "\tT1: Water Spout + Explosion\n" +
@@ -751,24 +715,21 @@ hoenn: [
 ["Mauville", "",
 "Lead with Typhlosion and Garchomp\n" +
 "Eruption + Dragon Claw\n" +
-"\tvs. Air Balloon Zebstrika: switch out Garchomp into Hyper Voice\n" +
+"\tvs. Zebstrika: switch out Garchomp into Hyper Voice\n" +
 "\tHeal afterwards"],
 ["Rustboro", "",
 "Lead with Blastoise and Weezing\n" +
 "Water Spout + Assurance"],
 ["Petalburg", "[Recommended 28+ HP/Def Vanilluxe]",
 "Lead Blastoise and Weezing\n" +
+"\tT1: Water Spout + Explosion\n" +
 "\tvs. Stantler/Blissey;\n" +
-"\t\tT1: Water Spout + Explosion\n" +
 "\t\tT2: Eruption + Hyper Voice\n" +
 "\tvs. Spinda;\n" +
-"\t\tT1: Water Spout + Explosion\n" +
 "\t\tT2: Blizzard + Earthquake\n" +
 "\tvs. Chansey;\n" +
-"\t\tT1: Water Spout + Explosion\n" +
 "\t\tT2: Eruption + Blizzard\n" +
 "\tvs. Kecleon;\n" +
-"\t\tT1: Water Spout + Explosion\n" +
 "\t\tT2: Earthquake + Hyper Voice\n" +
 "\tHeal afterwards"],
 ["Sootopolis", "",
@@ -784,7 +745,6 @@ hoenn: [
 "\tHeal afterwards",
 "Optional"]
 ],
-
 sinnoh: [
 ["Sunyshore", "",
 "Lead with Blastoise and Togekiss\n" +
@@ -817,7 +777,7 @@ sinnoh: [
 "\tvs. Tyranitar and Excadrill;\n" +
 "\t\tT1: Water Spout + Assurance\n" +
 "\t\tT2: Water Spout + Assurance [Target Cradily]\n" +
-"\t\t\tIf Weezing gets KO’ed to crit Psychic, sub into Vanilluxe Blizzard\n" +
+"\t\t\tIf Weezing faints, sub into Vanilluxe Blizzard\n" +
 "\t\t\tHeal if Weezing is fainted"],
 ["Pastoria", "",
 "Lead with Blastoise and Weezing\n" +
@@ -943,28 +903,32 @@ unova: [
 ]
 };
 
-// Gyms that start collapsed (heal back-to-back gyms).
-const startCollapsed = ["Cerulean", "Sootopolis", "Mahogany"];
 // Gyms that are collapsible even without the Optional badge.
 const alsoCollapsible = ["Mahogany"];
 
-function makeGyms(region, gyms) {
+// Gyms that count as more than one gym (3 leaders) for numbering purposes.
+const gymWeights = { "Striaton": 3 };
+
+function makeGyms(region, gyms, startNum) {
   const container = document.getElementById(region + "List");
-  container.innerHTML = gyms.map(function(g, i) {
+  let num = startNum;
+
+  container.innerHTML = gyms.map(function(g) {
     const cityName = g[0];
     const headerNote = g[1];
     const bodyText = g[2];
     const badgeLabel = g[3] || "";
     const isOptional = badgeLabel === "Optional" || alsoCollapsible.indexOf(cityName) !== -1;
-    const isCollapsed = startCollapsed.indexOf(cityName) !== -1;
 
     const mapImg = '<img src="images/' + cityName + '.png" alt="' + cityName + '" class="town-map-img" data-step="0" onerror="handleImgFallback(this, \'' + cityName + '\', [\'png\',\'gif\',\'gif\'])">';
-    const title = '<h3>' + (i + 1) + '. ' + cityName + '</h3>';
+    const title = '<h3>' + num + '. ' + cityName + '</h3>';
+    num += (gymWeights[cityName] || 1);
+
     const badge = badgeLabel ? '<span class="badge optional-badge">' + badgeLabel + '</span>' : '';
     const body = '<div class="content">' + formatWalkthrough(bodyText) + '</div>';
 
     if (isOptional) {
-      return '<details class="gym card"' + (isCollapsed ? '' : ' open') + '>' +
+      return '<details class="gym card" open>' +
         '<summary>' + title + badge +
           (headerNote ? '<span class="header-note">' + headerNote + '</span>' : '') +
         '</summary>' +
@@ -979,29 +943,14 @@ function makeGyms(region, gyms) {
       body +
     '</article>';
   }).join("");
+
+  return num;
 }
 
+let gymNumber = 1;
 Object.entries(regions).forEach(function(entry) {
-  makeGyms(entry[0], entry[1]);
+  gymNumber = makeGyms(entry[0], entry[1], gymNumber);
 });
-
-function updateToggleLabel() {
-  const all = document.querySelectorAll("details.gym");
-  const anyOpen = Array.prototype.some.call(all, function(d) { return d.open; });
-  document.getElementById("toggleBtn").textContent = anyOpen ? "Collapse all" : "Expand all";
-}
-
-function toggleCollapsible() {
-  const all = document.querySelectorAll("details.gym");
-  const anyOpen = Array.prototype.some.call(all, function(d) { return d.open; });
-  all.forEach(function(d) { d.open = !anyOpen; });
-  updateToggleLabel();
-}
-
-document.querySelectorAll("details.gym").forEach(function(d) {
-  d.addEventListener("toggle", updateToggleLabel);
-});
-updateToggleLabel();
 </script>
 </body>
 </html>
