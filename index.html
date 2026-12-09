@@ -745,6 +745,7 @@ hoenn: [
 "\tHeal afterwards",
 "Optional"]
 ],
+
 sinnoh: [
 ["Sunyshore", "",
 "Lead with Blastoise and Togekiss\n" +
@@ -762,7 +763,6 @@ sinnoh: [
 "Lead with Typhlosion and Togekiss\n" +
 "Incinerate + Hyper Voice\n" +
 "\tvs. Ninetales;\n" +
-"\t\tT1: Incinerate + Hyper Voice\n" +
 "\t\tT2: Incinerate + switch Togekiss into Weezing Assurance\n" +
 "\tvs. Roserade: Eruption + Hyper Voice\n" +
 "\tvs. Whimsicott;\n" +
@@ -903,54 +903,55 @@ unova: [
 ]
 };
 
-// Gyms that are collapsible even without the Optional badge.
-const alsoCollapsible = ["Mahogany"];
-
 // Gyms that count as more than one gym (3 leaders) for numbering purposes.
 const gymWeights = { "Striaton": 3 };
 
-function makeGyms(region, gyms, startNum) {
+function makeGyms(region, gyms) {
   const container = document.getElementById(region + "List");
-  let num = startNum;
 
   container.innerHTML = gyms.map(function(g) {
     const cityName = g[0];
     const headerNote = g[1];
     const bodyText = g[2];
     const badgeLabel = g[3] || "";
-    const isOptional = badgeLabel === "Optional" || alsoCollapsible.indexOf(cityName) !== -1;
+    const weight = gymWeights[cityName] || 1;
 
     const mapImg = '<img src="images/' + cityName + '.png" alt="' + cityName + '" class="town-map-img" data-step="0" onerror="handleImgFallback(this, \'' + cityName + '\', [\'png\',\'gif\',\'gif\'])">';
-    const title = '<h3>' + num + '. ' + cityName + '</h3>';
-    num += (gymWeights[cityName] || 1);
-
+    const title = '<h3><span class="gym-num"></span> ' + cityName + '</h3>';
     const badge = badgeLabel ? '<span class="badge optional-badge">' + badgeLabel + '</span>' : '';
     const body = '<div class="content">' + formatWalkthrough(bodyText) + '</div>';
 
-    if (isOptional) {
-      return '<details class="gym card" open>' +
-        '<summary>' + title + badge +
-          (headerNote ? '<span class="header-note">' + headerNote + '</span>' : '') +
-        '</summary>' +
-        mapImg + body +
-      '</details>';
-    }
-
-    return '<article class="gym card">' +
-      mapImg + title +
-      (badgeLabel ? '<p class="header-note">' + badge + '</p>' : '') +
-      (headerNote ? '<p class="header-note">' + headerNote + '</p>' : '') +
-      body +
-    '</article>';
+    return '<details class="gym card" data-weight="' + weight + '" open>' +
+      '<summary>' + title + badge +
+        (headerNote ? '<span class="header-note">' + headerNote + '</span>' : '') +
+      '</summary>' +
+      mapImg + body +
+    '</details>';
   }).join("");
-
-  return num;
 }
 
-let gymNumber = 1;
 Object.entries(regions).forEach(function(entry) {
-  gymNumber = makeGyms(entry[0], entry[1], gymNumber);
+  makeGyms(entry[0], entry[1]);
 });
+
+function renumberGyms() {
+  let n = 1;
+  document.querySelectorAll("details.gym").forEach(function(d) {
+    const label = d.querySelector(".gym-num");
+    if (!d.open) {
+      label.textContent = "–";
+      return;
+    }
+    label.textContent = n + ".";
+    n += parseInt(d.dataset.weight || "1", 10);
+  });
+}
+
+document.querySelectorAll("details.gym").forEach(function(d) {
+  d.addEventListener("toggle", renumberGyms);
+});
+
+renumberGyms();
 </script>
 </body>
 </html>
