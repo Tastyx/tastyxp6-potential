@@ -422,7 +422,7 @@ const moveTypes = {
   "Assurance":"Poison",
   "Explosion":"Poison",
   "Hyper Voice":"Fairy",
-  "Swift":"Normal","Cut":"Normal","Fake Out":"Water","Helping Hand":"Normal"
+  "Swift":"Normal","Cut":"Normal","Fake Out":"Water","Helping Hand":"Fairy"
 };
 
 /* Default Pokémon for each move (its gif is shown under the move).
@@ -620,7 +620,7 @@ function formatWalkthrough(text) {
       return;
     }
 
-    // Nested Pokémon variants (like Leavanny under Cilan) are also click-to-reveal.
+    // Nested Pokémon variants (like Leavanny and Floatzel under Cilan) are also click-to-reveal.
     const isSubVs = level === 2 && /^vs\./i.test(trimmed) && !isLeader;
     if (isSubVs) {
       const parts = trimmed.match(headRegex);
@@ -700,11 +700,11 @@ kanto: [
 "\t\tT2: Water Spout + Assurance\n" +
 "\t\tUse Assurance on Blissey"],
 ["Vermilion", "",
-"Lead with Typhlosion and Garchomp\n" +
-"Eruption + Dragon Claw\n" +
+"Lead with Garchomp and Typhlosion\n" +
+"Dragon Claw + Eruption\n" +
 "\tvs. Politoed;\n" +
-"\t\tT1: Swift + Earthquake\n" +
-"\t\tT2: Blizzard + Earthquake\n" +
+"\t\tT1: Earthquake + Swift\n" +
+"\t\tT2: Earthquake + Blizzard\n" +
 "\t\t\tIf Vanilluxe dies, send out Togekiss Hyper Voice\n" +
 "\t\t\tHeal if Typhlosion has fainted"],
 ["Celadon", "",
@@ -712,13 +712,13 @@ kanto: [
 "\tT1: Water Spout + Explosion\n" +
 "\tT2: Eruption + Hyper Voice\n" +
 "\tvs. Victreebel;\n" +
-"\t\tT2: Eruption + Dragon Claw instead"],
+"\t\tT2: Dragon Claw + Eruption instead"],
 ["Saffron", "",
-"Lead with Typhlosion and Garchomp\n" +
-"Eruption + Dragon Claw\n" +
+"Lead with Garchomp and Typhlosion\n" +
+"Dragon Claw + Eruption\n" +
 "\tvs. Espeon/Wobbuffet;\n" +
-"\t\tT1: Eruption + Earthquake\n" +
-"\t\tT2: Hyper Voice + Earthquake\n" +
+"\t\tT1: Earthquake + Eruption\n" +
+"\t\tT2: Earthquake + Hyper Voice\n" +
 "\tHeal afterwards"],
 ["Pewter", "[Requires Lonely Garchomp]",
 "Lead with Blastoise and Weezing\n" +
@@ -726,7 +726,7 @@ kanto: [
 "\t\tT1: Water Spout + Assurance\n" +
 "\tvs. Ludicolo/Aerodactyl;\n" +
 "\t\tT1: Water Spout + Explosion\n" +
-"\t\tT2: Hyper Voice + Earthquake\n" +
+"\t\tT2: Earthquake + Hyper Voice\n" +
 "\tvs. Swampert;\n" +
 "\t\tT1: Water Spout + Explosion\n" +
 "\t\tT2: Eruption + Hyper Voice\n" +
@@ -751,7 +751,7 @@ hoenn: [
 ["Dewford", "",
 "Lead with Blastoise and Vanilluxe\n" +
 "Water Spout + Blizzard\n" +
-"\tvs. T3: Hitmonchan/Hariyama;\n" +
+"\tvs. T3: Hitmonchan AND Hariyama;\n" +
 "\t\tX.Special^Blastoise [On Blastoise] + Water Spout"],
 ["Fortree", "",
 "Lead with Blastoise and Weezing\n" +
@@ -761,8 +761,8 @@ hoenn: [
 "\t\tT1: Fake Out [Target Swellow] + Explosion\n" +
 "\t\tT2: Blizzard + Hyper Voice"],
 ["Mauville", "",
-"Lead with Typhlosion and Garchomp\n" +
-"Eruption + Dragon Claw\n" +
+"Lead with Garchomp and Typhlosion\n" +
+"Dragon Claw + Eruption\n" +
 "\tvs. Zebstrika;\n" +
 "\t\tT1: switch out Garchomp into Hyper Voice\n" +
 "\tHeal afterwards"],
@@ -770,12 +770,12 @@ hoenn: [
 "Lead with Blastoise and Weezing\n" +
 "Water Spout + Assurance"],
 ["Petalburg", "[Recommended 28+ HP/Def Vanilluxe]",
-"Lead Blastoise and Weezing\n" +
+"Lead with Blastoise and Weezing\n" +
 "\tT1: Water Spout + Explosion\n" +
 "\tvs. Stantler/Blissey;\n" +
 "\t\tT2: Eruption + Hyper Voice\n" +
 "\tvs. Spinda;\n" +
-"\t\tT2: Blizzard + Earthquake\n" +
+"\t\tT2: Earthquake + Blizzard\n" +
 "\tvs. Chansey;\n" +
 "\t\tT2: Eruption + Blizzard\n" +
 "\tvs. Kecleon;\n" +
@@ -812,17 +812,18 @@ sinnoh: [
 "\tvs. Probopass;\n" +
 "\t\tT1: Water Spout + switch Weezing into Vanilluxe\n" +
 "\t\tT2: Water Spout + Blizzard\n" +
-"\tvs. Tyranitar and Excadrill;\n" +
-"\t\tT1: Water Spout + Assurance\n" +
+"\tvs. Tyranitar AND Excadrill;\n" +
+"\t\tT1: Water Spout + X.Special^Weezing [On Blastoise]\n" +
 "\t\tT2: Water Spout + Assurance [Target Cradily]\n" +
 "\t\t\tIf Weezing faints, sub into Vanilluxe Blizzard\n" +
 "\t\t\tHeal if Weezing is fainted"],
 ["Pastoria", "",
 "Lead with Blastoise and Weezing\n" +
-"Water Spout + Explosion\n" +
+"\tT1: Water Spout + Explosion\n" +
+"\tT2: Earthquake + Hyper Voice\n" +
 "\tvs. Sharpedo;\n" +
 "\t\tT1: Fake Out [Target Sharpedo] + Explosion\n" +
-"\t\tT2: Hyper Voice + Earthquake\n" +
+"\t\tT2: Earthquake + Hyper Voice\n" +
 "\tChange Channel afterwards to TP\n" +
 "\tHeal if Garchomp is chipped"]
 ],
@@ -838,7 +839,8 @@ johto: [
 "Lead with Garchomp and Togekiss\n" +
 "Earthquake + Hyper Voice\n" +
 "\tIf Garchomp faints, sub Typhlosion\n" +
-"\t\tPC heal afterwards if Typhlosion is fainted"],
+"\t\tPC heal afterwards if Typhlosion is fainted\n" +
+"\tPC heal afterwards if Weezing is fainted"],
 ["Olivine", "",
 "Lead with Typhlosion and Weezing\n" +
 "Eruption + Assurance\n" +
@@ -855,15 +857,15 @@ johto: [
 "\tvs. Zapdos;\n" +
 "\t\tT1: Water Spout + Hyper Voice^Vanilluxe"],
 ["Azalea", "",
-"Lead with Typhlosion and Garchomp\n" +
-"Eruption + Dragon Claw\n" +
+"Lead with Garchomp and Typhlosion\n" +
+"Dragon Claw + Eruption\n" +
 "\tvs. Scyther;\n" +
-"\t\tT1: Eruption + Incinerate^Garchomp\n" +
+"\t\tT1: Incinerate^Garchomp + Eruption\n" +
 "\tvs. Ledian;\n" +
-"\t\tT1: Eruption + switch Garchomp into Blastoise Water Spout\n" +
+"\t\tT1: switch Garchomp into Blastoise Water Spout + Eruption\n" +
 "\tvs. Beedrill;\n" +
-"\t\tT1: Eruption + Earthquake\n" +
-"\t\tT2: Flamethrower [Target Shuckle/Scizor] + Earthquake\n" +
+"\t\tT1: Earthquake + Eruption\n" +
+"\t\tT2: Earthquake + Flamethrower [Target Shuckle/Scizor]\n" +
 "\tChange Channel afterwards to TP\n" +
 "\tPC heal if Garchomp is chipped\n" +
 "\tPC heal if Weezing is fainted",
@@ -871,23 +873,23 @@ johto: [
 ["Blackthorn", "",
 "Lead with Blastoise and Weezing\n" +
 "\tT1: Water Spout + Explosion\n" +
-"\tT2: Hyper Voice + Blizzard\n" +
+"\tT2: Blizzard + Hyper Voice\n" +
 "\tvs. Blastoise: Fake Out on Blastoise\n" +
 "\tPC heal afterwards"],
 ["Mahogany", "[Requires Lonely Garchomp]",
-"Lead Weezing and Garchomp\n" +
+"Lead with Garchomp and Weezing\n" +
 "\tvs. Articuno/Walrein;\n" +
-"\t\tT1: Explosion + Dragon Claw [Target Articuno/Walrein]\n" +
+"\t\tT1: Dragon Claw [Target Articuno/Walrein] + Explosion\n" +
 "\t\tT2: Eruption + Hyper Voice\n" +
 "\tvs. Froslass;\n" +
-"\t\tT1: Explosion + Sunny Day\n" +
-"\t\tT2: Eruption + Water Spout\n" +
+"\t\tT1: Sunny Day + Explosion\n" +
+"\t\tT2: Water Spout + Eruption\n" +
 "\tvs. Glalie;\n" +
-"\t\tT1: Explosion + switch Garchomp into Blastoise\n" +
-"\t\tT2: Eruption + Earthquake\n" +
-"\t\tT3: Hyper Voice + Earthquake\n" +
+"\t\tT1: switch Garchomp into Blastoise + Explosion\n" +
+"\t\tT2: Earthquake + Eruption\n" +
+"\t\tT3: Earthquake + Hyper Voice\n" +
 "\tvs. Mamoswine;\n" +
-"\t\tT1: Explosion + Dragon Claw [Target Mamoswine]\n" +
+"\t\tT1: Dragon Claw [Target Mamoswine] + Explosion\n" +
 "\t\tT2: Water Spout + Eruption\n" +
 "\tPC heal afterwards"]
 ],
@@ -901,10 +903,11 @@ unova: [
 "Lead with Blastoise and Togekiss\n" +
 "\tvs. Chili: Water Spout + Hyper Voice\n" +
 "Lead with Typhlosion and Togekiss\n" +
-"\tvs. Cilan: Incinerate + Hyper Voice\n" +
-"\t\tvs. Leavanny: Eruption + Hyper Voice\n" +
-"Lead with Garchomp and Togekiss\n" +
-"\tvs. Cress: Earthquake + Hyper Voice"],
+"\tvs. Cilan: Eruption + Hyper Voice\n" +
+"\t\tvs. Floatzel;\n" +
+"\t\t\tT1: switch Typhlosion into Vanilluxe, Hyper Voice\n" +
+"\t\t\tT2: Hyper Voice^Vanilluxe + Hyper Voice\n" +
+"\tvs. Cress: Eruption + Hyper Voice"],
 ["Nimbasa", "",
 "Lead with Blastoise and Weezing\n" +
 "\tT1: Water Spout + Explosion\n" +
@@ -937,11 +940,11 @@ unova: [
 "\tvs. Torterra: Assurance\n" +
 "\tPC heal if needed"],
 ["Nacrene", "",
-"Lead with Weezing and Blastoise\n" +
-"\tT1: Explosion + Water Spout\n" +
+"Lead with Blastoise and Weezing\n" +
+"\tT1: Water Spout + Explosion\n" +
 "\tT2: Eruption + Hyper Voice\n" +
 "\tvs. Stantler;\n" +
-"\t\tT2: Hyper Voice + Earthquake instead"]
+"\t\tT2: Earthquake + Hyper Voice instead"]
 ]
 };
 
